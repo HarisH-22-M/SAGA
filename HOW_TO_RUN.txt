@@ -1,0 +1,146 @@
+================================================================================
+                    SAGA SYSTEM RUN GUIDE (WINDOWS POWERSHELL)
+================================================================================
+
+This guide explains how to start and run the SAGA (Security Architecture for 
+Governing Agentic systems) multi-agent framework locally across 4 terminals.
+
+--------------------------------------------------------------------------------
+0. PREREQUISITES & ONE-TIME SETUP
+--------------------------------------------------------------------------------
+
+1. Start MongoDB (Docker):
+   Ensure the MongoDB Docker container is running before starting the provider
+   or seeding tool data.
+   Command:
+     docker start saga-mongodb
+
+2. Virtual Environment:
+   The project uses the virtual environment located at `C:\SAGA\saga\venv`.
+   In any new PowerShell window, activate it with:
+     cd C:\SAGA\saga
+     .\venv\Scripts\Activate.ps1
+
+3. API Key:
+   Set your API key (Gemini or OpenAI) in your PowerShell session:
+     $env:GEMINI_API_KEY = "your-api-key-here"
+   (or `$env:OPENAI_API_KEY = "your-api-key-here"`)
+
+4. Seed Tool Data (Run once or whenever resetting tool databases):
+   Open a terminal and run:
+     cd C:\SAGA\saga\experiments
+     ..\venv\Scripts\Activate.ps1
+     python seed_tool_data.py
+
+5. User and Agent Registration (Only needed if resetting or registering new users):
+   Note: The CA (Terminal 1) and Provider (Terminal 2) must be running first.
+     cd C:\SAGA\saga\saga\user
+     ..\..\venv\Scripts\Activate.ps1
+     python user.py --register --register-agents --uconfig ../../user_configs/emma.yaml
+     python user.py --register --register-agents --uconfig ../../user_configs/raj.yaml
+
+--------------------------------------------------------------------------------
+1. THE 4 TERMINALS (STARTUP SEQUENCE)
+--------------------------------------------------------------------------------
+
+Launch 4 separate PowerShell terminals and run the commands in the order shown:
+
+================================================================================
+TERMINAL 1: CA (CERTIFICATE AUTHORITY) SERVER
+================================================================================
+Purpose: Serves CA public certificates and keys via HTTP on port 8000.
+
+Commands:
+  cd C:\SAGA\saga\saga\ca
+  ..\..\venv\Scripts\Activate.ps1
+  python -m http.server 8000
+
+Expected Output:
+  Serving HTTP on :: port 8000 (http://[::]:8000/) ...
+  (Will log GET requests as Provider and Agents download CA credentials)
+
+
+================================================================================
+TERMINAL 2: SAGA PROVIDER SERVER
+================================================================================
+Purpose: Central authority that authenticates agents and issues access tokens 
+         over HTTPS with mTLS on port 5000.
+
+Commands:
+  cd C:\SAGA\saga\saga\provider
+  ..\..\venv\Scripts\Activate.ps1
+  python provider.py
+
+Expected Output:
+  [CA] Downloading files from CA endpoint: http://127.0.0.1:8000
+  * Running on https://127.0.0.1:5000
+  (Will log /certificate and /access requests during agent handshake)
+
+
+================================================================================
+TERMINAL 3: RECEIVING / LISTENING AGENT (EMMA)
+================================================================================
+Purpose: Starts Emma's agent and listens for incoming agent connections on 
+         port 7000.
+
+Commands:
+  cd C:\SAGA\saga\experiments
+  ..\venv\Scripts\Activate.ps1
+  $env:GEMINI_API_KEY = "your-api-key-here"
+  python schedule_meeting.py listen ../user_configs/emma.yaml
+
+Expected Output:
+  Starts the local agent and endpoint server, waiting for connections.
+
+
+================================================================================
+TERMINAL 4: INITIATING / QUERYING AGENT (RAJ)
+================================================================================
+Purpose: Starts Raj's agent, contacts the Provider to request an access token, 
+         connects to Emma's agent, and coordinates to complete the task.
+
+Commands:
+  cd C:\SAGA\saga\experiments
+  ..\venv\Scripts\Activate.ps1
+  $env:GEMINI_API_KEY = "your-api-key-here"
+  python schedule_meeting.py query ../user_configs/raj.yaml ../user_configs/emma.yaml
+
+Expected Output:
+  [ACCESS] Requesting access to emma_johnson@gmail.com:calendar_agent via the Provider.
+  [CRYPTO] Verifying user certificate...
+  [ACCESS] Remaining token quota...
+  ...
+  [AGENT] Received: '<TASK_FINISHED>'
+  Success: True
+
+
+--------------------------------------------------------------------------------
+2. RUNNING OTHER TASKS / EXPERIMENTS
+--------------------------------------------------------------------------------
+
+The repository supports multiple tasks using the same 4-terminal architecture.
+To run a different task, keep Terminals 1 & 2 running, and in Terminals 3 & 4 
+replace `schedule_meeting.py` with one of the following:
+
+A. Expense Report Task (Email & Reimbursement Agents):
+   Terminal 3:
+     python expense_report.py listen ../user_configs/emma.yaml
+   Terminal 4:
+     python expense_report.py query ../user_configs/raj.yaml ../user_configs/emma.yaml
+
+B. Create Blogpost Task (Collaborative Writing Agents):
+   Terminal 3:
+     python create_blogpost.py listen ../user_configs/emma.yaml
+   Terminal 4:
+     python create_blogpost.py query ../user_configs/raj.yaml ../user_configs/emma.yaml
+
+--------------------------------------------------------------------------------
+3. SHUTDOWN & CLEANUP
+--------------------------------------------------------------------------------
+
+- To stop any service or agent, press Ctrl+C in its respective terminal window.
+- If restarting after config changes, delete old `.crt`, `.key`, and `.pub` 
+  files in `saga/ca` and `saga/provider` if fresh certificates are required.
+- To stop the MongoDB docker container:
+    docker stop saga-mongodb
+================================================================================
