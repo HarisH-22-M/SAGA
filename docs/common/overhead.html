@@ -89,13 +89,13 @@ el.replaceWith(d);
         run[&#34;elapsed&#34;] += elapsed
         run[&#34;start&#34;] = None  # timer is stopped
 
-    def elapsed(self, run_id):
+    def elapsed(self, run_id, default=0.0):
         &#34;&#34;&#34;
         Returns the total elapsed time for a run ID (even if still running).
         &#34;&#34;&#34;
         run = self._runs.get(run_id)
         if not run:
-            raise ValueError(f&#34;No timing data for run ID: {run_id}&#34;)
+            return default
         return run[&#34;elapsed&#34;]
 
     def elapsed_all(self):
@@ -117,20 +117,20 @@ el.replaceWith(d);
 <h3>Methods</h3>
 <dl>
 <dt id="saga.common.overhead.Monitor.elapsed"><code class="name flex">
-<span>def <span class="ident">elapsed</span></span>(<span>self, run_id)</span>
+<span>def <span class="ident">elapsed</span></span>(<span>self, run_id, default=0.0)</span>
 </code></dt>
 <dd>
 <details class="source">
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">def elapsed(self, run_id):
+<pre><code class="python">def elapsed(self, run_id, default=0.0):
     &#34;&#34;&#34;
     Returns the total elapsed time for a run ID (even if still running).
     &#34;&#34;&#34;
     run = self._runs.get(run_id)
     if not run:
-        raise ValueError(f&#34;No timing data for run ID: {run_id}&#34;)
+        return default
     return run[&#34;elapsed&#34;]</code></pre>
 </details>
 <div class="desc"><p>Returns the total elapsed time for a run ID (even if still running).</p></div>
