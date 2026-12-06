@@ -1,0 +1,11 @@
+# Experimental benchmarking and plotting dependencies for SAGA evaluation
+pandas>=2.2.0
+matplotlib>=3.9.0
+numpy>=1.26.0
+requests>=2.31.0
+locust>=2.30.0
+pytest>=8.0.0
+psutil>=6.0.0
+pyyaml>=6.0.0
+pymongo>=4.6.0
+
