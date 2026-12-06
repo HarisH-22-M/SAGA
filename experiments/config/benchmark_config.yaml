@@ -1,0 +1,60 @@
+# SAGA Experimental Evaluation Configuration
+# Keeps experimental parameters separate from core SAGA config.yaml
+
+saga:
+  ca_endpoint: "http://127.0.0.1:8000"
+  provider_endpoint: "https://127.0.0.1:5000"
+  ca_cert_path: "saga/ca/ca.crt"
+  mongo_uri: "mongodb://localhost:27017/saga"
+  tools_mongo_uri: "mongodb://127.0.0.1:27017/saga_tools"
+  request_timeout_sec: 15.0
+
+paths:
+  raw_results_dir: "experiments/results/raw"
+  processed_results_dir: "experiments/results/processed"
+  graphs_dir: "experiments/graphs"
+  logs_dir: "experiments/logs"
+  bench_credentials_dir: "experiments/logs/bench_credentials"
+
+experiment1:
+  name: "experiment1_token_overhead"
+  qmax_values: [1, 5, 10, 20, 50, 100]
+  messages_per_run: 100
+  warmup_runs: 1
+  measured_runs: 5
+  # Number of OTKs provisioned per test receiver agent (must exceed total /access calls across runs)
+  receiver_otk_pool: 1000
+  # Port range for isolated benchmark agents
+  initiator_port: 7101
+  receiver_port: 7102
+
+experiment2:
+  name: "experiment2_task_completion"
+  raj_config: "user_configs/raj.yaml"
+  emma_config: "user_configs/emma.yaml"
+  agent_name: "calendar_agent"
+  warmup_runs: 1
+  measured_runs: 10
+  # Supported llm_mode: "mock" (deterministic, zero API cost) or "gemini" (live Gemini API)
+  llm_mode: "mock"
+  mock_llm_delay_ms: 0.0
+  # Ports used when spinning up Raj/Emma agents for Experiment 2
+  baseline_receiver_port: 7110
+  saga_receiver_port: 7000
+
+experiment3:
+  name: "experiment3_provider_throughput"
+  concurrency_levels: [1, 5, 10, 20, 50]
+  operation: "access"
+  warmup_requests: 5
+  requests_per_client: 10
+  # Total OTKs provisioned on target test agent before concurrency sweep
+  target_otk_pool: 2000
+
+experiment4:
+  name: "experiment4_agent_capacity"
+  token_lifetimes_hours: [1, 6, 12, 24]
+  # Optional dedicated OTK benchmark settings if Experiment 3 CSV is not supplied
+  dedicated_concurrency: 10
+  dedicated_requests_per_client: 20
+

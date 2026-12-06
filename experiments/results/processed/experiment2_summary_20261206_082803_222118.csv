@@ -1,0 +1,3 @@
+configuration,llm_mode,total_runs,success_runs,failed_runs,mean_total_task_ms,median_total_task_ms,std_total_task_ms,p95_total_task_ms,p99_total_task_ms,mean_llm_ms,mean_network_ms,mean_saga_auth_ms
+baseline_no_saga,mock,10,10,0,12.689200000000001,12.7745,1.023838628777884,13.97795,14.29655,10.623009999999999,2.0661899999999997,0.0
+saga_enabled,mock,10,10,0,235.63005000000004,219.46224999999998,36.826384290923514,291.51536,302.284112,11.46266,5.286160000000001,218.88123000000004

@@ -1,0 +1,5 @@
+token_lifetime_hours,token_lifetime_seconds,otk_throughput_rps,estimated_supported_agents,std_estimated_agents
+1,3600,117.3603,422496.93,0.0
+6,21600,117.3603,2534981.57,0.0
+12,43200,117.3603,5069963.14,0.0
+24,86400,117.3603,10139926.29,0.0
